@@ -29,27 +29,55 @@
   #splash .dot:nth-child(2) { animation-delay: .15s } #splash .dot:nth-child(3) { animation-delay: .3s }
   @keyframes b { 0%, 80%, 100% { opacity: .3 } 40% { opacity: 1 } }
   #splash.hide { opacity: 0; pointer-events: none; }
+  #who { display: none; flex-direction: column; align-items: center; gap: 10px; margin-top: 6px; }
+  #who.show { display: flex; }
+  #who p { margin: 0; font-weight: 400; font-size: 15px; opacity: .9; }
+  #who .btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 340px; }
+  #who button { border: 0; border-radius: 999px; padding: 12px 20px; font: 600 16px inherit; font-family: inherit;
+    background: #fff; color: #0f766e; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  #splash.asking .dots { display: none; }
 </style>
 </head>
 <body>
 <div class="safe-top"></div>
 <iframe id="app" title="Chi tiêu chung" allow="clipboard-write"></iframe>
 <div class="safe-bottom"></div>
-<div id="splash"><img src="icon-192.png" alt=""><div>Chi tiêu chung</div><div><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>
+<div id="splash"><img src="icon-192.png" alt=""><div>Chi tiêu chung</div>
+  <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+  <div id="who"><p>Bạn là ai trong nhà? (chọn 1 lần)</p><div class="btns"></div></div>
+</div>
 <script>
   // Link ứng dụng web Apps Script (đổi ở đây nếu triển khai lại với link khác)
   const APP_URL = 'https://script.google.com/macros/s/AKfycbzBXqGblAuObDXBNLF8n6SlzML7dEFkfhBz-MoILt7wcWI6LwzmW4oTYFqWXuuLYs1CVA/exec';
-  const f = document.getElementById('app'), sp = document.getElementById('splash');
-  f.addEventListener('load', () => setTimeout(() => sp.classList.add('hide'), 400));
-  setTimeout(() => sp.classList.add('hide'), 15000);
-  // Nhớ tên người dùng ở trang này (bộ nhớ trong khung Google trên iPhone hay bị xoá)
+  const f = document.getElementById('app'), sp = document.getElementById('splash'), who = document.getElementById('who');
+  const BACK = location.origin + location.pathname;            // để nút "đổi tên" trong app quay về đây
+  const DEFAULT_NAMES = ['Hoàng', 'Linh', 'Anh Dương', 'Nam', 'Phương'];
   let me = ''; try { me = localStorage.getItem('ctc_me') || ''; } catch (_) {}
-  f.src = APP_URL + (me ? '?me=' + encodeURIComponent(me) : '');
-  addEventListener('message', e => {
-    let host = ''; try { host = new URL(e.origin).hostname; } catch (_) {}
-    if (!/(^|\.)googleusercontent\.com$/.test(host)) return;
-    if (e.data && typeof e.data.ctcMe === 'string') { try { localStorage.setItem('ctc_me', e.data.ctcMe); } catch (_) {} }
-  });
+
+  function openApp() {
+    sp.classList.remove('asking'); who.classList.remove('show');
+    f.addEventListener('load', () => setTimeout(() => sp.classList.add('hide'), 400), { once: true });
+    setTimeout(() => sp.classList.add('hide'), 15000);
+    f.src = APP_URL + '?me=' + encodeURIComponent(me) + '&back=' + encodeURIComponent(BACK);
+  }
+  function showNames(list) {
+    who.querySelector('.btns').innerHTML = '';
+    list.forEach(n => {
+      const b = document.createElement('button'); b.textContent = n;
+      b.onclick = () => { me = n; try { localStorage.setItem('ctc_me', n); } catch (_) {} openApp(); };
+      who.querySelector('.btns').appendChild(b);
+    });
+  }
+  // Mở bằng nút "đổi tên" trong app → hỏi lại tên
+  const changing = location.hash === '#doi-ten';
+  if (changing) history.replaceState(null, '', BACK);
+  if (me && !changing) openApp();
+  else {
+    sp.classList.add('asking'); who.classList.add('show');
+    showNames(DEFAULT_NAMES);
+    // Lấy danh sách thành viên mới nhất từ Sheet (nếu đổi trong Cài đặt)
+    fetch(APP_URL + '?api=names').then(r => r.json()).then(l => { if (Array.isArray(l) && l.length) showNames(l); }).catch(() => {});
+  }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

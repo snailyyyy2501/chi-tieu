@@ -1,5 +1,5 @@
 // Lưu sẵn khung trang + biểu tượng trên điện thoại để mở app tức thì (dữ liệu vẫn lấy từ Google mỗi lần mở).
-const CACHE = 'chitieu-v2';
+const CACHE = 'chitieu-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
