@@ -42,7 +42,14 @@
   const f = document.getElementById('app'), sp = document.getElementById('splash');
   f.addEventListener('load', () => setTimeout(() => sp.classList.add('hide'), 400));
   setTimeout(() => sp.classList.add('hide'), 15000);
-  f.src = APP_URL;
+  // Nhớ tên người dùng ở trang này (bộ nhớ trong khung Google trên iPhone hay bị xoá)
+  let me = ''; try { me = localStorage.getItem('ctc_me') || ''; } catch (_) {}
+  f.src = APP_URL + (me ? '?me=' + encodeURIComponent(me) : '');
+  addEventListener('message', e => {
+    let host = ''; try { host = new URL(e.origin).hostname; } catch (_) {}
+    if (!/(^|\.)googleusercontent\.com$/.test(host)) return;
+    if (e.data && typeof e.data.ctcMe === 'string') { try { localStorage.setItem('ctc_me', e.data.ctcMe); } catch (_) {} }
+  });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
