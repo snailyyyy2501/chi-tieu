@@ -71,6 +71,7 @@
   // Mở bằng nút "đổi tên" trong app → hỏi lại tên
   const changing = location.hash === '#doi-ten';
   if (changing) history.replaceState(null, '', BACK);
+  addEventListener('hashchange', () => { if (location.hash === '#doi-ten') location.reload(); });
   if (me && !changing) openApp();
   else {
     sp.classList.add('asking'); who.classList.add('show');
